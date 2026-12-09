@@ -1,96 +1,50 @@
-# After Dark 5.0 — English Edition
+# After Dark 5.5 — Different module per monitor
 
-An independent compatibility control panel and installer for the original After Dark screensavers on modern Windows. Inspired by the classic interface, with a tray icon, module settings and native Windows screensaver integration.
+Adds **Options → Choose modules…**. Choose an installed screensaver for each connected display, click OK, then Apply. The dialog selects **Different module per display** automatically. Preview, Run now and automatic Windows activation then use those assignments.
 
-**Pre-release.** Version 5.0 identifies this independent project, not an official Berkeley Systems release or a new version of the original modules. Original module formats and internal registry names remain unchanged for compatibility.
-
-![After Dark 5.0 control panel](docs/panel-5.0-english.png)
+The existing spanning mode, a common module with one instance per display, and primary-only mode remain available. Existing display-mode settings are preserved on upgrade.
 
 ## Download
 
-Open [Releases](https://github.com/gpetruzzi/after-dark-classic/releases) and select **After Dark 5.0 — English Edition**, marked **Pre-release**. Download `AfterDark-5.0-Setup-English.exe` from its assets when available.
+Open [After Dark 5.5 — English Edition](https://github.com/gpetruzzi/after-dark-classic/releases/tag/v5.5.0) and download **AfterDark-5.5-Setup-English.exe** under Assets. The source archive and SHA-256 checksums are also included.
 
-The installer includes third-party original software and resources. Read [NOTICE.md](NOTICE.md) before using or redistributing the package.
+![Display modes](docs/options-5.5-english.png)
 
-## What's new in 5.0
+![Choose modules per monitor](docs/monitor-modules-5.5-english.png)
 
-- English setup wizard, control panel, tray menus, settings dialogs and project-generated error messages.
-- After Dark 5.0 product branding and Windows file-version metadata.
-- Compact classic setup wizard with the original artwork.
-- Existing module settings and Windows screensaver preferences remain compatible.
-- Updates can use the current installation folder without a prior uninstall.
+## Assignments
 
-![English setup wizard](docs/setup-5.0-english.png)
+Choices are saved by Windows display device name under `HKCU\Software\AfterDarkClassic\MonitorModules`. They follow that identifier when primary status or enumeration order changes. Windows can assign new identifiers after hardware or port changes; review the assignments then. Disconnected-display entries are retained. A new display or a removed/uninstalled assigned module falls back to the current available main-panel module.
 
-## Features
+Each assigned engine reads a private, temporary folder-selection key. Only the folder-key path in that process's memory is redirected; the user's global module choice is never cycled between screens. Temporary keys are removed after normal cleanup. Forced wrapper termination may leave unused temporary keys, which later sessions do not reuse.
 
-- 24 original screensaver modules with 54 controls and 248 selectable options.
-- Tray menu for opening the panel, starting a screensaver, toggling activation and sound, and exiting.
-- Native Windows screensaver selection and timeout settings.
-- Full-screen configuration preview with a floating control panel and **Stop** button.
-- Automatic preview-engine reload when settings change. This briefly interrupts the animation.
-- Additional fish, creature and MIDI/CD music settings for supported modules.
-- Classic gray interface, original module artwork and original help text.
-- File rollback if installation copying fails.
-- Uninstallation removes program-owned files and empty folders, preserving settings and unrelated files.
-
-![Floating configuration controls](docs/configure-5.0-english.png)
+Each module uses its existing saved module settings. If the same module is assigned twice, both use the same saved settings. This version does not provide separate parameter sets for the same module on different screens. Fixed per-monitor assignments take precedence over Randomizer in this mode. Other modes retain the configured randomizer behavior.
 
 ## Install or update
 
-1. Choose **Exit** from the current After Dark tray icon and close its previews.
-2. Run `AfterDark-5.0-Setup-English.exe`.
-3. To update, keep the existing installation folder suggested by Setup.
-4. Complete Setup. No prior uninstall is required.
+Exit the tray application and close previews. Run `AfterDark-5.5-Setup-English.exe`, keeping the existing installation folder. No uninstall is needed. In Options, choose modules, accept the dialog and click Apply. Then use Preview.
 
-Windows permission prompts and system dialogs use your Windows language. Original modules retain their original English content.
+## Native compatibility and source
 
-Some internal folder and registry names still say **After Dark 4.0**. These names are required by the original engine and are intentionally preserved. The Windows uninstall entry displays **After Dark 5.0**.
+Retains the 5.1.3 private native DATA correction and the 5.2 spanning canvas. Original engine, DLL and module files are not modified. `src/MonitorModules.cs` implements assignments and their dialog. `NativeEngine.cs` gives each process a private folder-selection path; `EnginePrivateData.cs` isolates native shared DATA before DLL initialization. Session windows and native processes still exit together on input or layout changes.
 
-## Build from source
-
-Requirements: Windows, Windows PowerShell, and the .NET Framework 4.5-or-later compiler. The executables target x86 for compatibility with the original 32-bit engine.
+Build on Windows with Windows PowerShell and .NET Framework 4.5 or later:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Destination .\dist
+powershell -ExecutionPolicy Bypass -File .\tests\run.ps1
 ```
 
-The full installer is generated as `dist/AfterDark-Setup.exe`. For the release asset, rename it to `AfterDark-5.0-Setup-English.exe`.
+The shared-DATA fixture tests additionally require Python 3 and run via `tests/run-shared-data.ps1`.
 
-The original dependencies must be present in `package/`, including `After Dark Engine.scr`, the original DLLs, modules, artwork and music. `src/Version.cs` supplies the new version metadata. The build generates the managed screensaver launcher and control panel automatically.
+## Verification and limits
 
-## Source layout
+Tests cover different assignment resolution by device identifier, unavailable-module fallback, assigned-mode layout, and native memory containing different selection paths in two concurrent engine processes. Existing spanning, independent-process, shutdown, startup rollback and crash-cleanup tests passed. Options and assignment-dialog rendering were inspected. Installer payload hashes and module catalog were checked.
 
-- `src/App.cs`: main control panel and tray application.
-- `src/Configure.cs`: full-screen configuration host and floating controls.
-- `src/Saver.cs`: Windows screensaver launcher.
-- `src/Common.cs`: settings, module catalog and Windows integration.
-- `src/Setup.cs`: setup and uninstall wizard.
-- `src/PackageFiles.cs`: file replacement, rollback and cleanup.
-- `src/Resources.cs`: original-resource extraction utility.
-- `src/Update.cs`: control-panel executable updater.
-- `src/Version.cs`: 5.0 product and assembly metadata.
-- `package/`: build dependencies and installed English notices.
-- `docs/`: documentation and screenshots.
+Automated checks cover assignment resolution and private native selection paths; sandbox rendering uses default settings. The maintainer reported successful operation of the recent display-mode builds on a two-monitor setup. This does not establish compatibility with every original module, sound configuration or mixed-DPI arrangement. This release remains marked Pre-release.
 
-## Validation and limitations
+## Credits and notices
 
-Compilation, the module catalog, wizard and control-panel rendering, package extraction, file hashes, file replacement and rollback, preservation of settings and unrelated files, path containment and empty-directory cleanup have been checked. Windows settings logic has tests using in-memory storage and a simulated Windows API.
+Credit to Xnitro67 on YouTube, author of `After Dark 4.0 Settings.bat`, used as the basis for the settings implementation.
 
-Real elevated installation, live animation and keyboard behavior, audio, and every original module still require testing on the destination computer. The project does not guarantee complete Windows or module compatibility. Keep backups of your original installation and settings.
-
-## Attribution and third-party materials
-
-Original After Dark modules, engine, artwork, music, sounds and help text belong to their respective owners. This project is not affiliated with or endorsed by Berkeley Systems or the current rights holders.
-
-The original materials are **not** made open source or public domain by their inclusion here. No redistribution authorization for all original files has been verified. This disclaimer does not grant rights to those files; applicable permissions must be checked before redistributing originals or installers that contain them.
-
-See [NOTICE.md](NOTICE.md) and [THIRD_PARTY_FILES.csv](THIRD_PARTY_FILES.csv). A license for the newly written code has not yet been selected; any future license must explicitly exclude third-party materials.
-
-## Report an issue
-
-Include your Windows version, project version, selected module and reproduction steps. Avoid posting personal data or original files whose redistribution is not authorized.
-
-## Acknowledgments
-
-Credit to Xnitro67 on YouTube, author of the original "After Dark 4.0 Settings.bat" used as the basis for this project's settings implementation.
+This is an independent, unofficial compatibility project. Original After Dark software, modules, artwork, help and sounds belong to their respective owners. Version 5.5 identifies this project, not an official Berkeley Systems release. See NOTICE.md and THIRD_PARTY_FILES.csv. No redistribution authorization for all original files has been verified; this notice grants no rights to them. A license for newly written code has not yet been selected.

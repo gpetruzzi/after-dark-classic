@@ -1,11 +1,11 @@
-AFTER DARK 5.0 — THIRD-PARTY NOTICE
+AFTER DARK 5.1 — THIRD-PARTY NOTICE
 
 This is an independent compatibility project. It is not affiliated with, sponsored by,
 or endorsed by Berkeley Systems or the current owners of After Dark.
 
 After Dark names, trademarks, original modules, engine, libraries, artwork, help text,
 music and sound remain the property of their respective owners. No ownership of those
-materials is claimed. The 5.0 branding identifies this compatibility project and does
+materials is claimed. The 5.1 branding identifies this compatibility project and does
 not indicate an official new release of the original software.
 
 This notice does not grant or establish permission to redistribute third-party material.
@@ -15,6 +15,5 @@ files or an installer containing them. The software's age does not make it publi
 This project is provided without a promise of complete compatibility or error-free
 operation. Keep backups of your original installation and settings.
 
-Acknowledgments
-
-Credit to Xnitro67 on YouTube, author of the original "After Dark 4.0 Settings.bat" used as the basis for this project's settings implementation.
+Credit to Xnitro67 on YouTube, author of the original After Dark 4.0 Settings.bat
+used as the basis for this project's settings implementation.

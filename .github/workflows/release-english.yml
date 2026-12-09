@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: english-v5-release
+  group: english-v5.5-release
   cancel-in-progress: false
 
 jobs:
@@ -25,11 +25,40 @@ jobs:
         run: |
           .\build.ps1 -Destination .\dist
           $installer = Get-Item .\dist\AfterDark-Setup.exe
-          if ($installer.VersionInfo.FileVersion -ne '5.0.0.0') { throw 'Unexpected installer version' }
-          Move-Item -LiteralPath $installer.FullName -Destination .\dist\AfterDark-5.0-Setup-English.exe
-          $hash = (Get-FileHash .\dist\AfterDark-5.0-Setup-English.exe -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  AfterDark-5.0-Setup-English.exe" | Set-Content .\dist\SHA256SUMS.txt -Encoding ASCII
-      - name: Publish v5.0.0 as pre-release
+          if ($installer.VersionInfo.FileVersion -ne '5.5.0.0') { throw 'Unexpected installer version' }
+          Move-Item -LiteralPath $installer.FullName -Destination .\dist\AfterDark-5.5-Setup-English.exe
+      - name: Verify shared native DATA isolation
+        shell: powershell
+        run: .\tests\run-shared-data.ps1
+      - name: Verify display layouts and native process lifetime
+        shell: powershell
+        run: .\tests\run.ps1
+      - name: Verify installer payload and module catalog
+        shell: powershell
+        run: |
+          $root = (Get-Location).Path
+          $target = Join-Path $root 'verified-payload'
+          $p = Start-Process -FilePath .\dist\AfterDark-5.5-Setup-English.exe -ArgumentList @('/extract-test', ('"' + $target + '"')) -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw 'Payload extraction failed' }
+          foreach ($file in Get-ChildItem -LiteralPath $target -Recurse -File) {
+            $relative = $file.FullName.Substring($target.Length + 1)
+            if ((Get-FileHash -LiteralPath $file.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path (Join-Path $root 'package') $relative)).Hash) { throw "Payload mismatch: $relative" }
+          }
+          $report = Join-Path $root 'dist\catalog-check.txt'
+          $p = Start-Process -FilePath (Join-Path $target 'AfterDarkControl.exe') -ArgumentList @('/selftest', ('"' + $report + '"')) -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw 'Module catalog verification failed' }
+          Get-Content -LiteralPath $report
+      - name: Package source and checksums
+        shell: powershell
+        run: |
+          git archive --format=zip --output=dist/AfterDark-5.5-Sources-English.zip HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive creation failed' }
+          $lines = foreach ($name in @('AfterDark-5.5-Setup-English.exe', 'AfterDark-5.5-Sources-English.zip')) {
+            $hash = (Get-FileHash -LiteralPath (Join-Path .\dist $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $name"
+          }
+          $lines | Set-Content .\dist\SHA256SUMS.txt -Encoding ASCII
+      - name: Publish v5.5.0 as pre-release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,8 +66,8 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $releases = gh release list --repo $env:GITHUB_REPOSITORY --limit 100 --json tagName | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Unable to check existing releases.' }
-          if ($releases.tagName -contains 'v5.0.0') { throw 'v5.0.0 already exists; existing release was preserved.' }
-          gh release create v5.0.0 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'After Dark 5.0 — English Edition' --notes-file docs/RELEASE-v5.0.0.md --prerelease --draft dist/AfterDark-5.0-Setup-English.exe dist/SHA256SUMS.txt
+          if ($releases.tagName -contains 'v5.5.0') { throw 'v5.5.0 already exists; existing release was preserved.' }
+          gh release create v5.5.0 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title 'After Dark 5.5 — English Edition' --notes-file docs/RELEASE-v5.5.0.md --prerelease --draft dist/AfterDark-5.5-Setup-English.exe dist/AfterDark-5.5-Sources-English.zip dist/SHA256SUMS.txt
           if ($LASTEXITCODE -ne 0) { throw 'Draft release creation or asset upload failed.' }
-          gh release edit v5.0.0 --repo $env:GITHUB_REPOSITORY --draft=false --prerelease
+          gh release edit v5.5.0 --repo $env:GITHUB_REPOSITORY --draft=false --prerelease
           if ($LASTEXITCODE -ne 0) { throw 'Pre-release publication failed.' }

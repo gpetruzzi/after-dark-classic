@@ -1,11 +1,11 @@
-AFTER DARK 5.0 — ENGLISH EDITION
+AFTER DARK 5.1 — ENGLISH EDITION
 
 Independent compatibility project. This is not an official Berkeley Systems release.
-The 5.0 name identifies this project; the original modules keep their original formats.
+The 5.1 name identifies this project; the original modules keep their original formats.
 
 INSTALL OR UPDATE
 Choose Exit from the current After Dark tray icon and close all previews.
-Run AfterDark-5.0-Setup-English.exe. To update, keep the existing installation folder.
+Run AfterDark-5.5-Setup-English.exe. To update, keep the existing installation folder.
 Your module settings and unrelated files are preserved. No prior uninstall is required.
 
 CONTROL PANEL
@@ -23,16 +23,34 @@ The user interface and our error messages are in English. Windows system dialogs
 the language configured in Windows. Original modules retain their original content.
 
 UNINSTALL
-Choose Exit, then uninstall After Dark 5.0 from Windows Apps, or run Uninstall.exe
+Choose Exit, then uninstall After Dark 5.5 from Windows Apps, or run Uninstall.exe
 /uninstall in the installation folder. Program-owned files and empty folders are removed.
 Settings and unrelated files are kept. The previous Windows screensaver settings are
 restored when After Dark is still the selected screensaver.
 
+DISPLAY MODES
+Options > Display mode selects the layout. Click Apply, then Preview.
+Choose modules... assigns a different screensaver to each connected display.
+Accepting that dialog selects Different module per display. Click Apply to save.
+Assignments use each module saved settings and take precedence over Randomizer.
+A missing display assignment or unavailable module uses the current main selection.
+Span all displays (one animation): one native engine covers the extended desktop.
+One instance per display: each monitor has a separate engine and animation state.
+Primary display only: playback uses just the primary screen.
+The saved mode also applies to Windows automatic activation and Run now.
+An upgrade defaults to spanning if all monitors were previously enabled.
+The small Windows Control Panel preview and floating Setup controls keep their
+existing behavior. The floating configuration panel uses the primary display.
+The mouse or keyboard closes playback after a short startup grace period.
+Native DATA isolation from 5.1.3 is retained. Installed original files remain intact.
+Selected modules in the new spanning layout still require destination testing.
+
 COMPATIBILITY
 The original module folder and registry names still mention After Dark 4.0. This is
 intentional and allows the original engine to read saved preferences.
-The compact classic interface, Windows registration, modules and engine are unchanged
-apart from English interface text, product branding and the uninstaller filename.
+The installed original engine and modules are unchanged. A managed host places one preview
+engine on each monitor. Module-specific preview behavior and audio may differ from
+the original engine's full-screen mode and require testing on the destination computer.
 
 VALIDATION
 The installer, panel, advanced dialogs and floating controls were rendered and inspected.
@@ -43,6 +61,6 @@ while building this edition.
 
 Read NOTICE.txt for attribution and third-party materials information.
 
-Acknowledgments
-
-Credit to Xnitro67 on YouTube, author of the original "After Dark 4.0 Settings.bat" used as the basis for this project's settings implementation.
+ACKNOWLEDGMENTS
+Credit to Xnitro67 on YouTube, author of the original After Dark 4.0 Settings.bat
+used as the basis for this project's settings implementation.
